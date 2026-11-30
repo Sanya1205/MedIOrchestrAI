@@ -1,0 +1,4 @@
+subject_id,anchor_age,sex,dept,icu_intime,hr,o2_sat,sbp,dbp,temp,physician_id,physician_name,icu_beds,in_stock
+SUBJ-901,75,M,ICU,2026-08-22T01:00:00Z,132,87,165,98,39.0,PHYS-301,Dr. Adams,5,2
+SUBJ-902,31,F,EMERGENCY,2026-08-22T01:15:00Z,84,97,118,76,36.9,PHYS-302,Dr. Baker,10,8
+SUBJ-903,58,M,GENERAL_WARD,2026-08-22T01:20:00Z,95,95,130,85,37.4,PHYS-303,Dr. Carter,15,12

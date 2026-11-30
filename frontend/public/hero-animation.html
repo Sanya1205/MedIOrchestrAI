@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MediOrchestrAI — Cinematic Visualization</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: #020818;
+    color: #fff;
+    font-family: 'Manrope', system-ui, sans-serif;
+    overflow-x: hidden;
+  }
+  #scroll-container {
+    height: 600vh;
+    position: relative;
+  }
+  #canvas-wrapper {
+    position: sticky;
+    top: 0;
+    width: 100%;
+    height: 100vh;
+    overflow: hidden;
+  }
+  canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  .scene-overlay {
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    pointer-events: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 16px;
+    opacity: 0;
+    transition: opacity 0.6s ease;
+    z-index: 10;
+  }
+  .scene-tag {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: #38BDF8;
+    opacity: 0.85;
+  }
+  .scene-title {
+    font-size: clamp(28px, 5vw, 68px);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    background: linear-gradient(135deg, #fff 0%, #7DD3FC 50%, #a78bfa 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    text-align: center;
+    max-width: 800px;
+    line-height: 1.1;
+  }
+  .scene-sub {
+    font-size: 16px;
+    color: rgba(148, 163, 184, 0.85);
+    max-width: 520px;
+    text-align: center;
+    line-height: 1.65;
+    font-weight: 400;
+  }
+  .progress-bar {
+    position: fixed;
+    top: 0; left: 0;
+    height: 2px;
+    background: linear-gradient(90deg, #38BDF8, #8B5CF6);
+    transition: width 0.1s linear;
+    z-index: 100;
+    box-shadow: 0 0 8px #38BDF8;
+  }
+  .scene-dots {
+    position: fixed;
+    right: 28px;
+    top: 50%;
+    transform: translateY(-50%);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    z-index: 100;
+  }
+  .scene-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: rgba(56, 189, 248, 0.25);
+    border: 1px solid rgba(56, 189, 248, 0.4);
+    transition: all 0.3s ease;
+  }
+  .scene-dot.active {
+    background: #38BDF8;
+    box-shadow: 0 0 8px #38BDF8;
+    transform: scale(1.5);
+  }
+  .scroll-hint {
+    position: fixed;
+    bottom: 32px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    z-index: 100;
+    opacity: 1;
+    transition: opacity 0.5s;
+  }
+  .scroll-hint.hidden { opacity: 0; }
+  .scroll-hint span {
+    font-size: 10px;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    color: rgba(148, 163, 184, 0.55);
+  }
+  .scroll-line {
+    width: 1px;
+    height: 40px;
+    background: linear-gradient(to bottom, rgba(56,189,248,0.8), transparent);
+    animation: scrollPulse 1.6s ease-in-out infinite;
+  }
+  @keyframes scrollPulse {
+    0%,100% { opacity: 0.3; }
+    50% { opacity: 1; }
+  }
+</style>
+</head>
+<body>
+
+<div class="progress-bar" id="progressBar" style="width:0%"></div>
+
+<div class="scene-dots" id="sceneDots">
+  <div class="scene-dot active"></div>
+  <div class="scene-dot"></div>
+  <div class="scene-dot"></div>
+  <div class="scene-dot"></div>
+  <div class="scene-dot"></div>
+</div>
+
+<div class="scroll-hint" id="scrollHint">
+  <span>Scroll</span>
+  <div class="scroll-line"></div>
+</div>
+
+<div id="scroll-container">
+  <div id="canvas-wrapper">
+    <canvas id="mainCanvas"></canvas>
+
+    <div class="scene-overlay" id="overlay-0" style="opacity:1">
+      <span class="scene-tag">Scene 01 — Hospital Ecosystem</span>
+      <h2 class="scene-title">A Living Hospital,<br>Connected by Intelligence</h2>
+      <p class="scene-sub">Data streams from every department emerge into a unified real-time awareness layer.</p>
+    </div>
+    <div class="scene-overlay" id="overlay-1">
+      <span class="scene-tag">Scene 02 — Multi-Agent Network</span>
+      <h2 class="scene-title">Decentralized AI.<br>Orchestrated Together.</h2>
+      <p class="scene-sub">Specialized agents collaborate across Emergency, ICU, Pharmacy, Laboratory, and beyond.</p>
+    </div>
+    <div class="scene-overlay" id="overlay-2">
+      <span class="scene-tag">Scene 03 — Real-Time Decisions</span>
+      <h2 class="scene-title">Intelligent Decisions<br>at Clinical Speed</h2>
+      <p class="scene-sub">Data fusion, risk detection and resource allocation — all happening in milliseconds.</p>
+    </div>
+    <div class="scene-overlay" id="overlay-3">
+      <span class="scene-tag">Scene 04 — Trust & Safety</span>
+      <h2 class="scene-title">Trustworthy by Design.<br>Safe by Architecture.</h2>
+      <p class="scene-sub">Every decision is explainable, auditable and governed by human oversight.</p>
+    </div>
+    <div class="scene-overlay" id="overlay-4">
+      <span class="scene-tag">Scene 05 — Hospital-Wide Action</span>
+      <h2 class="scene-title">One Framework.<br>Every Department.</h2>
+      <p class="scene-sub">A synchronized hospital-wide AI network — precise, calm, and always reliable.</p>
+    </div>
+  </div>
+</div>
+
+<script>
+const canvas = document.getElementById('mainCanvas');
+const ctx = canvas.getContext('2d');
+let W, H;
+
+function resize() {
+  W = canvas.parentElement.clientWidth;
+  H = canvas.parentElement.clientHeight;
+  const dpr = window.devicePixelRatio || 1;
+  canvas.width = W * dpr;
+  canvas.height = H * dpr;
+  canvas.style.width = W + 'px';
+  canvas.style.height = H + 'px';
+  ctx.scale(dpr, dpr);
+}
+resize();
+window.addEventListener('resize', () => { ctx.setTransform(1,0,0,1,0,0); resize(); });
+
+const lerp = (a, b, t) => a + (b - a) * t;
+const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+const easeIO = t => t < 0.5 ? 2*t*t : -1+(4-2*t)*t;
+const easeO = t => 1-(1-t)*(1-t);
+
+let tick = 0;
+let scrollProg = 0;
+const SCENES = 5;
+const SL = 1 / SCENES;
+
+// ── DEPARTMENTS ──────────────────────────────────────────────────────────────
+const DEPTS = [
+  { id:'ER',  color:'#EF4444', bx:0.12, by:0.52 },
+  { id:'ICU', color:'#F59E0B', bx:0.26, by:0.42 },
+  { id:'RX',  color:'#10B981', bx:0.42, by:0.60 },
+  { id:'LAB', color:'#38BDF8', bx:0.58, by:0.44 },
+  { id:'RAD', color:'#8B5CF6', bx:0.72, by:0.54 },
+  { id:'OR',  color:'#0EA5E9', bx:0.84, by:0.42 },
+  { id:'MON', color:'#A78BFA', bx:0.50, by:0.70 },
+];
+
+// ── AGENT RING ───────────────────────────────────────────────────────────────
+const AGENTS = DEPTS.map((d, i) => {
+  const angle = (i / DEPTS.length) * Math.PI * 2 - Math.PI / 2;
+  const r = 0.25;
+  return {
+    ...d,
+    ax: 0.5 + Math.cos(angle) * r,
+    ay: 0.52 + Math.sin(angle) * r * (H / W) * 1.8,
+    phase: Math.random() * Math.PI * 2,
+  };
+});
+
+// ── DATA FLOWS ───────────────────────────────────────────────────────────────
+let flows = [];
+class Flow {
+  constructor(a, b) {
+    this.a = a; this.b = b;
+    this.p = 0;
+    this.sp = 0.007 + Math.random() * 0.009;
+    this.color = a.color;
+    this.trail = [];
+  }
+  update() {
+    this.p = Math.min(this.p + this.sp, 1.05);
+    const t = clamp(this.p, 0, 1);
+    const x = lerp(this.a.ax*W, this.b.ax*W, easeIO(t));
+    const y = lerp(this.a.ay*H, this.b.ay*H, easeIO(t));
+    this.trail.push({x,y});
+    if (this.trail.length > 22) this.trail.shift();
+    return this.p < 1.05;
+  }
+  draw(alpha) {
+    if (this.trail.length < 2) return;
+    for (let i = 1; i < this.trail.length; i++) {
+      const a = (i / this.trail.length);
+      ctx.save();
+      ctx.globalAlpha = alpha * 0.65 * a;
+      ctx.strokeStyle = this.color;
+      ctx.lineWidth = 1.8 * a;
+      ctx.shadowColor = this.color;
+      ctx.shadowBlur = 6;
+      ctx.beginPath();
+      ctx.moveTo(this.trail[i-1].x, this.trail[i-1].y);
+      ctx.lineTo(this.trail[i].x, this.trail[i].y);
+      ctx.stroke();
+      ctx.restore();
+    }
+    const last = this.trail[this.trail.length - 1];
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.fillStyle = this.color;
+    ctx.shadowColor = this.color;
+    ctx.shadowBlur = 14;
+    ctx.beginPath();
+    ctx.arc(last.x, last.y, 2.8, 0, Math.PI*2);
+    ctx.fill();
+    ctx.restore();
+  }
+}
+
+// ── STARS ────────────────────────────────────────────────────────────────────
+const stars = Array.from({length:140}, () => ({
+  x: Math.random(), y: Math.random(),
+  r: Math.random()*1.1+0.2,
+  a: Math.random()*0.45+0.08,
+  ph: Math.random()*Math.PI*2,
+}));
+
+// ── DRAWING FUNCTIONS ────────────────────────────────────────────────────────
+function drawBg() {
+  ctx.fillStyle = '#020818';
+  ctx.fillRect(0, 0, W, H);
+  stars.forEach(s => {
+    ctx.globalAlpha = s.a * (0.5 + 0.5 * Math.sin(tick*0.018 + s.ph));
+    ctx.fillStyle = '#fff';
+    ctx.beginPath();
+    ctx.arc(s.x*W, s.y*H, s.r, 0, Math.PI*2);
+    ctx.fill();
+  });
+  ctx.globalAlpha = 1;
+}
+
+function drawGrid(alpha) {
+  if (alpha <= 0) return;
+  ctx.save();
+  ctx.globalAlpha = alpha * 0.045;
+  ctx.strokeStyle = '#38BDF8';
+  ctx.lineWidth = 0.5;
+  const step = 60;
+  for (let x = 0; x < W; x += step) { ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,H); ctx.stroke(); }
+  for (let y = 0; y < H; y += step) { ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(W,y); ctx.stroke(); }
+  ctx.restore();
+}
+
+function drawHospital(alpha) {
+  if (alpha <= 0) return;
+  ctx.save();
+  ctx.globalAlpha = alpha;
+
+  const cx = W*0.5, baseY = H*0.8;
+
+  // ground ambient
+  const grd = ctx.createRadialGradient(cx, baseY, 0, cx, baseY, W*0.55);
+  grd.addColorStop(0, 'rgba(14,21,55,0.7)');
+  grd.addColorStop(1, 'rgba(2,8,24,0)');
+  ctx.fillStyle = grd;
+  ctx.fillRect(0,0,W,H);
+
+  // main block
+  const bx = cx - W*0.22, by = H*0.52, bw = W*0.44, bh = H*0.24;
+  ctx.fillStyle = 'rgba(10,18,38,0.97)';
+  ctx.strokeStyle = 'rgba(56,189,248,0.2)';
+  ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.roundRect(bx, by, bw, bh, 4); ctx.fill(); ctx.stroke();
+
+  // windows
+  const cols=10, rows=4;
+  for (let r=0; r<rows; r++) {
+    for (let c=0; c<cols; c++) {
+      if (Math.sin(c*3+r*7+tick*0.01) > -0.2) {
+        const wx = bx+16 + c*(bw-32)/cols;
+        const wy = by+14 + r*(bh-28)/rows;
+        const ww=(bw-32)/cols-4, wh=(bh-28)/rows-4;
+        const col = DEPTS[Math.floor((c/cols)*DEPTS.length)].color;
+        ctx.fillStyle = col + '66';
+        ctx.shadowColor = col;
+        ctx.shadowBlur = 6;
+        ctx.beginPath(); ctx.roundRect(wx, wy, ww, wh, 2); ctx.fill();
+        ctx.shadowBlur = 0;
+      }
+    }
+  }
+
+  // wings
+  [[-0.24],[0.24]].forEach(([dx]) => {
+    const wx2 = cx + bw*dx - bw*0.1;
+    ctx.fillStyle = 'rgba(8,14,30,0.95)';
+    ctx.strokeStyle = 'rgba(56,189,248,0.1)';
+    ctx.beginPath(); ctx.roundRect(wx2, by+bh*0.3, bw*0.21, bh*0.72, 3); ctx.fill(); ctx.stroke();
+  });
+
+  // rooftop antenna
+  ctx.strokeStyle = 'rgba(56,189,248,0.5)';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(cx, by); ctx.lineTo(cx, by-24); ctx.stroke();
+  ctx.fillStyle = '#38BDF8';
+  ctx.shadowColor = '#38BDF8'; ctx.shadowBlur = 10;
+  ctx.beginPath(); ctx.arc(cx, by-26, 3, 0, Math.PI*2); ctx.fill();
+  ctx.shadowBlur = 0;
+
+  // dept nodes
+  DEPTS.forEach(d => {
+    const nx = W*d.bx, ny = H*d.by;
+    const glow = ctx.createRadialGradient(nx,ny,0,nx,ny,32);
+    glow.addColorStop(0, d.color+'AA');
+    glow.addColorStop(0.5, d.color+'33');
+    glow.addColorStop(1,'transparent');
+    ctx.fillStyle = glow;
+    ctx.beginPath(); ctx.arc(nx,ny,32,0,Math.PI*2); ctx.fill();
+    ctx.fillStyle = d.color;
+    ctx.shadowColor = d.color; ctx.shadowBlur = 12;
+    ctx.beginPath(); ctx.arc(nx,ny,5,0,Math.PI*2); ctx.fill();
+    ctx.shadowBlur = 0;
+  });
+
+  ctx.restore();
+}
+
+function drawAgentNet(alpha, sceneP) {
+  if (alpha <= 0) return;
+  const cx=W*0.5, cy=H*0.5;
+
+  // bg glow
+  const bg = ctx.createRadialGradient(cx,cy,0,cx,cy,Math.min(W,H)*0.46);
+  bg.addColorStop(0,`rgba(8,15,45,${0.92*alpha})`);
+  bg.addColorStop(0.7,`rgba(3,7,20,${0.7*alpha})`);
+  bg.addColorStop(1,'transparent');
+  ctx.fillStyle=bg; ctx.fillRect(0,0,W,H);
+
+  // agent–center lines
+  ctx.save();
+  AGENTS.forEach(a => {
+    ctx.globalAlpha = alpha*0.18;
+    ctx.strokeStyle = a.color;
+    ctx.lineWidth = 0.8;
+    ctx.beginPath();
+    ctx.moveTo(a.ax*W, a.ay*H);
+    ctx.lineTo(cx, cy);
+    ctx.stroke();
+  });
+  // agent–agent lines (nearby)
+  AGENTS.forEach((a,i) => {
+    AGENTS.forEach((b,j) => {
+      if (j<=i) return;
+      const d = Math.hypot((b.ax-a.ax)*W,(b.ay-a.ay)*H);
+      if (d > Math.min(W,H)*0.38) return;
+      ctx.globalAlpha = alpha*0.07;
+      ctx.strokeStyle = '#38BDF8';
+      ctx.lineWidth = 0.5;
+      ctx.beginPath(); ctx.moveTo(a.ax*W,a.ay*H); ctx.lineTo(b.ax*W,b.ay*H); ctx.stroke();
+    });
+  });
+  ctx.restore();
+
+  // central node
+  const cp = 0.8 + 0.2*Math.sin(tick*0.04);
+  const cg = ctx.createRadialGradient(cx,cy,0,cx,cy,58*cp);
+  cg.addColorStop(0,`rgba(56,189,248,${0.5*alpha})`);
+  cg.addColorStop(0.5,`rgba(56,189,248,${0.12*alpha})`);
+  cg.addColorStop(1,'transparent');
+  ctx.fillStyle=cg; ctx.beginPath(); ctx.arc(cx,cy,58*cp,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle=`rgba(56,189,248,${0.85*alpha})`;
+  ctx.shadowColor='#38BDF8'; ctx.shadowBlur=22;
+  ctx.beginPath(); ctx.arc(cx,cy,10,0,Math.PI*2); ctx.fill();
+  ctx.shadowBlur=0;
+
+  // agent nodes
+  AGENTS.forEach(a => {
+    const nx=a.ax*W, ny=a.ay*H;
+    const pulse=0.75+0.25*Math.sin(tick*0.035+a.phase);
+    const halo = ctx.createRadialGradient(nx,ny,0,nx,ny,38*pulse);
+    halo.addColorStop(0,a.color+'77');
+    halo.addColorStop(0.5,a.color+'1A');
+    halo.addColorStop(1,'transparent');
+    ctx.fillStyle=halo; ctx.globalAlpha=alpha;
+    ctx.beginPath(); ctx.arc(nx,ny,38*pulse,0,Math.PI*2); ctx.fill();
+    ctx.fillStyle=a.color; ctx.shadowColor=a.color; ctx.shadowBlur=18;
+    ctx.beginPath(); ctx.arc(nx,ny,8,0,Math.PI*2); ctx.fill();
+    ctx.shadowBlur=0;
+  });
+}
+
+function drawTrustShield(alpha) {
+  if (alpha<=0) return;
+  const cx=W*0.5, cy=H*0.5;
+  const r = Math.min(W,H)*0.37;
+  ctx.save();
+
+  // Spinning hex rings
+  for (let ring=0; ring<3; ring++) {
+    const rr = r + ring*14;
+    const rot = (ring%2===0?1:-1) * tick * 0.004;
+    ctx.globalAlpha = alpha*(0.25-ring*0.07);
+    ctx.strokeStyle = ring===0 ? '#38BDF8' : '#8B5CF6';
+    ctx.lineWidth = 1.5 - ring*0.4;
+    ctx.shadowColor = '#38BDF8'; ctx.shadowBlur = 10;
+    ctx.beginPath();
+    for (let i=0; i<6; i++) {
+      const angle = rot + (i/6)*Math.PI*2 - Math.PI/6;
+      const px = cx + Math.cos(angle)*rr;
+      const py = cy + Math.sin(angle)*rr;
+      i===0 ? ctx.moveTo(px,py) : ctx.lineTo(px,py);
+    }
+    ctx.closePath(); ctx.stroke();
+  }
+
+  // Fill glass panel
+  ctx.globalAlpha = alpha*0.055;
+  ctx.fillStyle = '#7DD3FC';
+  ctx.beginPath();
+  for (let i=0; i<6; i++) {
+    const angle = (i/6)*Math.PI*2 - Math.PI/6;
+    const px = cx + Math.cos(angle)*r;
+    const py = cy + Math.sin(angle)*r;
+    i===0 ? ctx.moveTo(px,py) : ctx.lineTo(px,py);
+  }
+  ctx.closePath(); ctx.fill();
+
+  // Scan sweep
+  ctx.globalAlpha = alpha*0.45;
+  const sg = ctx.createConicalGradient ? null : null;
+  const scanA = tick*0.022;
+  ctx.strokeStyle = '#38BDF8';
+  ctx.lineWidth = 1;
+  ctx.shadowBlur = 8;
+  ctx.beginPath();
+  ctx.moveTo(cx, cy);
+  ctx.lineTo(cx+Math.cos(scanA)*r*0.85, cy+Math.sin(scanA)*r*0.85);
+  ctx.stroke();
+  ctx.shadowBlur=0;
+
+  ctx.restore();
+}
+
+function bezPt(p0,p1,p2,t) { return (1-t)*(1-t)*p0 + 2*(1-t)*t*p1 + t*t*p2; }
+
+function drawConnectedHospital(alpha) {
+  if (alpha<=0) return;
+  drawHospital(alpha);
+  const cx=W*0.5, cy=H*0.55;
+  DEPTS.forEach((d,i) => {
+    const nx=W*d.bx, ny=H*d.by;
+    const cpx=(nx+cx)*0.5+Math.cos(i*1.2)*60;
+    const cpy=(ny+cy)*0.5+Math.sin(i*1.2)*40;
+    const t2 = ((tick*0.004 + i*0.14) % 1);
+    const px=bezPt(nx,cpx,cx,t2);
+    const py=bezPt(ny,cpy,cy,t2);
+    ctx.save();
+    ctx.globalAlpha = alpha*0.3;
+    ctx.strokeStyle = d.color;
+    ctx.lineWidth = 0.8;
+    ctx.setLineDash([5,10]);
+    ctx.lineDashOffset = -tick*0.6;
+    ctx.beginPath(); ctx.moveTo(nx,ny); ctx.quadraticCurveTo(cpx,cpy,cx,cy); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.globalAlpha = alpha;
+    ctx.fillStyle = d.color;
+    ctx.shadowColor = d.color; ctx.shadowBlur=14;
+    ctx.beginPath(); ctx.arc(px,py,3.5,0,Math.PI*2); ctx.fill();
+    ctx.shadowBlur=0;
+    ctx.restore();
+  });
+}
+
+// ── SCENE UTILS ──────────────────────────────────────────────────────────────
+function sp(si) { return clamp((scrollProg - si*SL) / SL, 0, 1); }
+function sa(si) {
+  const p = sp(si);
+  const fi = easeO(clamp(p/0.18,0,1));
+  const fo = 1-easeO(clamp((p-0.82)/0.18,0,1));
+  return Math.min(fi,fo);
+}
+
+// ── RENDER ───────────────────────────────────────────────────────────────────
+function render() {
+  ctx.clearRect(0,0,W,H);
+  drawBg();
+
+  const a0=sa(0), a1=sa(1), a2=sa(2), a3=sa(3), a4=sa(4);
+
+  drawGrid((a1+a2+a3)*0.5);
+  if (a0>0) drawHospital(a0);
+  if (a1>0) drawAgentNet(a1, sp(1));
+  if (a2>0) { drawAgentNet(a2*0.8, sp(2)); flows.forEach(f=>f.draw(a2)); }
+  if (a3>0) { drawAgentNet(a3*0.55, sp(3)); drawTrustShield(a3); }
+  if (a4>0) drawConnectedHospital(a4);
+
+  // spawn flows
+  if ((a1>0.2||a2>0) && tick%22===0) {
+    const fi=Math.floor(Math.random()*AGENTS.length);
+    const ti=Math.floor(Math.random()*AGENTS.length);
+    if (fi!==ti) flows.push(new Flow(AGENTS[fi],AGENTS[ti]));
+  }
+  flows = flows.filter(f=>f.update());
+
+  tick++;
+  requestAnimationFrame(render);
+}
+render();
+
+// ── SCROLL ───────────────────────────────────────────────────────────────────
+const overlays=document.querySelectorAll('.scene-overlay');
+const dots=document.querySelectorAll('.scene-dot');
+const pbar=document.getElementById('progressBar');
+const sHint=document.getElementById('scrollHint');
+
+window.addEventListener('scroll',()=>{
+  const el=document.getElementById('scroll-container');
+  const maxS=el.scrollHeight-window.innerHeight;
+  scrollProg=clamp(window.scrollY/maxS,0,1);
+  pbar.style.width=(scrollProg*100)+'%';
+  const active=Math.min(Math.floor(scrollProg*SCENES),SCENES-1);
+  overlays.forEach((o,i)=>{
+    const p=sp(i);
+    const vis=p>0.08&&p<0.92;
+    const fa=vis?Math.min((p-0.08)/0.14,1)*Math.min((0.92-p)/0.08,1):0;
+    o.style.opacity=fa;
+  });
+  dots.forEach((d,i)=>d.classList.toggle('active',i===active));
+  if(window.scrollY>80) sHint.classList.add('hidden');
+  else sHint.classList.remove('hidden');
+},{passive:true});
+</script>
+</body>
+</html>

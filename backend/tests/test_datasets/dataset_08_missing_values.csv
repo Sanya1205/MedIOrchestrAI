@@ -1,0 +1,6 @@
+patient_id,age,gender,heart_rate,spo2,systolic_bp,temperature
+P801,65,M,110,,135,37.8
+P802,,F,82,97,,36.6
+P803,77,,145,88,160,
+P804,49,M,,,122,37.1
+P805,52,F,90,95,115,36.9

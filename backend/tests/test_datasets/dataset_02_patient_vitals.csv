@@ -1,0 +1,6 @@
+patient_id,age,gender,heart_rate,spo2,systolic_bp,diastolic_bp,temperature,emergency_status
+P201,62,F,115,88,145,90,38.2,true
+P202,34,M,78,98,120,80,36.8,false
+P203,80,F,140,89,85,55,39.1,true
+P204,50,M,82,96,128,82,37.0,false
+P205,4,M,135,92,100,65,39.6,true

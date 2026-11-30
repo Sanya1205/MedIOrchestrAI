@@ -1,0 +1,4 @@
+patient_id,patient_name,email,phone,ssn,mrn,date_of_birth,address,age,heart_rate,spo2
+P1001,Johnathan Smith,john.smith@example.com,555-019-2831,000-12-3456,MRN-884920,1958-04-12,123 Oak Street City,68,118,91
+P1002,Elizabeth Davis,e.davis@example.org,555-014-9922,000-98-7654,MRN-773911,1982-11-05,456 Pine Avenue Town,43,84,98
+P1003,Michael Brown,mbrown@example.net,555-017-4820,000-55-1122,MRN-552019,1945-08-30,789 Maple Drive Village,80,135,88

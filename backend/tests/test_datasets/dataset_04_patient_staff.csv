@@ -1,0 +1,6 @@
+patient_id,doctor_id,doctor_name,specialty,doctor_workload,doctor_max_workload
+P401,DOC-101,Dr. Sarah Jenkins,Emergency Medicine,3,6
+P402,DOC-102,Dr. Robert Chen,Critical Care,5,6
+P403,DOC-103,Dr. Maria Garcia,General Medicine,2,6
+P404,DOC-104,Dr. James Wilson,Pulmonology,1,6
+P405,DOC-105,Dr. Emily Taylor,Trauma Surgery,4,6

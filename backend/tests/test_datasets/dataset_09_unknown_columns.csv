@@ -1,0 +1,4 @@
+patient_id,age,heart_rate,spo2,custom_hospital_score,doctor_rating,insurance_type,vip_status
+P901,55,105,93,8.4,4.8,PREMIUM_HEALTH,YES
+P902,68,128,89,9.1,4.9,STATE_INSURANCE,NO
+P903,33,72,99,4.2,4.5,SELF_PAY,NO

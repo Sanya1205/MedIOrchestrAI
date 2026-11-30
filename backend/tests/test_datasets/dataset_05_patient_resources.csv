@@ -1,0 +1,6 @@
+patient_id,resource_type,total_quantity,available_quantity,critical_threshold
+P501,OXYGEN,50,42,10
+P502,VENTILATOR,15,2,3
+P503,MONITOR,30,18,5
+P504,INFUSION_PUMP,25,12,5
+P505,DEFIBRILLATOR,8,6,2
