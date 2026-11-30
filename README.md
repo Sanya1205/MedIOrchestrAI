@@ -1,7 +1,12 @@
 # MediOrchestrAI
 
-**A Trustworthy Multi-Agent AI Framework for Real-Time Hospital-Wide Decision Making**
+**A Trustworthy Multi-Agent AI Framework for Real-Time Hospital-Wide Decision Making**  
 *Dataset-Agnostic Hospital AI Experimentation Platform*
+
+[![Vercel Deployment](https://img.shields.io/badge/Deployed%20on-Vercel-black?style=for-the-badge&logo=vercel)](https://med-i-orchestr-ai-baoz.vercel.app)
+[![Live Demo](https://img.shields.io/badge/Live%20Platform-Online-success?style=for-the-badge)](https://med-i-orchestr-ai-baoz.vercel.app)
+
+> 🌐 **Live URL**: [https://med-i-orchestr-ai-baoz.vercel.app](https://med-i-orchestr-ai-baoz.vercel.app)
 
 > **Research Simulation Prototype — Not for Clinical Use.** Every scoring rule, agent, safety check, and RL environment in this repository is transparent, deterministic (or explicitly-documented-synthetic) code written for this project. None of it is a validated clinical tool, and nothing displays a fabricated number.
 
